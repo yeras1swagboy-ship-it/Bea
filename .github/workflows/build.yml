@@ -10,7 +10,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: "8.7"}
       - run: unzip -o bea-widget.zip
+      - name: Key
+        env:
+          B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$B64"
+          echo "$B64" | base64 -d > "$RUNNER_TEMP/bea.p12"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/bea.p12" >> "$GITHUB_ENV"
       - run: gradle -p bea-widget assembleDebug
+        env:
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: bea-apk
